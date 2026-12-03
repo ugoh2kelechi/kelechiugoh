@@ -1,13 +1,31 @@
 import sgMail from "@sendgrid/mail";
 import { absoluteUrl } from "@/lib/utils";
+import { db } from "@/lib/db";
+import { decryptSecret } from "@/lib/crypto";
 
 export async function sendNewsletterVerification(email: string, token: string) {
-  const apiKey = process.env.SENDGRID_API_KEY;
+  const settings = await db.siteSetting.findMany({
+    where: { key: { in: ["email.sendgridApiKey", "email.from"] } },
+  });
+  const encryptedApiKey = settings.find(
+    (setting) => setting.key === "email.sendgridApiKey",
+  )?.value;
+  const apiKey =
+    typeof encryptedApiKey === "object" &&
+    encryptedApiKey !== null &&
+    "encrypted" in encryptedApiKey &&
+    typeof encryptedApiKey.encrypted === "string"
+      ? decryptSecret(encryptedApiKey.encrypted)
+      : process.env.SENDGRID_API_KEY;
   if (!apiKey) throw new Error("SENDGRID_API_KEY is required to send newsletter verification");
+  const fromSetting = settings.find((setting) => setting.key === "email.from")?.value;
   sgMail.setApiKey(apiKey);
   const verifyUrl = absoluteUrl(`/api/newsletter/verify?token=${encodeURIComponent(token)}`);
   await sgMail.send({
-    from: process.env.NEWSLETTER_FROM ?? "KelechiUgoh.com <briefing@kelechiugoh.com>",
+    from:
+      (typeof fromSetting === "string" ? fromSetting : undefined) ??
+      process.env.NEWSLETTER_FROM ??
+      "briefing@kelechiugoh.com",
     to: email,
     subject: "Confirm your Kelechi’s Daily Briefing subscription",
     html: `
