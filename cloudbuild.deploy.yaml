@@ -48,7 +48,8 @@ steps:
       - --cpu=1
       - --memory=1Gi
       - --add-cloudsql-instances=${_CLOUD_SQL_CONNECTION}
-      - --set-secrets=DATABASE_URL=DATABASE_URL:latest,AUTH_SECRET=AUTH_SECRET:latest,OPENAI_API_KEY=OPENAI_API_KEY:latest,ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest,INGESTION_CRON_SECRET=INGESTION_CRON_SECRET:latest,VAPID_PUBLIC_KEY=VAPID_PUBLIC_KEY:latest,VAPID_PRIVATE_KEY=VAPID_PRIVATE_KEY:latest
+      - --set-secrets=DATABASE_URL=DATABASE_URL:latest,AUTH_SECRET=AUTH_SECRET:latest,INGESTION_CRON_SECRET=INGESTION_CRON_SECRET:latest,VAPID_PUBLIC_KEY=VAPID_PUBLIC_KEY:latest,VAPID_PRIVATE_KEY=VAPID_PRIVATE_KEY:latest
+      - --service-account=${_RUNTIME_SERVICE_ACCOUNT}
       - --set-env-vars=NEXT_PUBLIC_APP_URL=${_APP_URL},GCP_PROJECT_ID=${PROJECT_ID},GCS_MEDIA_BUCKET=${_GCS_BUCKET},AI_PROVIDER=${_AI_PROVIDER},GCP_TASKS_LOCATION=${_REGION},GCP_TASKS_QUEUE=${_TASKS_QUEUE},VAPID_SUBJECT=mailto:office@kelechiugoh.com
 
 images:
@@ -59,6 +60,7 @@ options:
 substitutions:
   _APP_URL: https://kelechiugoh.com
   _SERVICE: kelechiugoh-web
+  _RUNTIME_SERVICE_ACCOUNT: kelechiugoh-runtime@kelechiugoh-5426453.iam.gserviceaccount.com
   _REGION: us-east1
   _AR_HOST: us-east1-docker.pkg.dev
   _AR_REPOSITORY: kelechiugoh

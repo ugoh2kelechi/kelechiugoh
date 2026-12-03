@@ -1,7 +1,8 @@
-import { PrismaClient, UserRole } from "@prisma/client";
+import prismaPackage from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hash } from "bcryptjs";
 
+const { PrismaClient, UserRole } = prismaPackage;
 const prisma = new PrismaClient({
   adapter: new PrismaPg({
     connectionString:
