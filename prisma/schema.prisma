@@ -1,0 +1,485 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  SENIOR_EDITOR
+  CONTRIBUTOR
+}
+
+enum ArticleStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ArticleOrigin {
+  ORIGINAL
+  CURATED
+  AI_SYNTHESIZED
+}
+
+enum FeedType {
+  RSS
+  NEWS_API
+  GNEWS
+}
+
+enum IngestionStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  PARTIAL
+}
+
+enum AdPlacement {
+  LEADERBOARD
+  SIDEBAR
+  IN_ARTICLE_3
+  IN_ARTICLE_7
+  FOOTER
+  SPONSORED_GRID
+}
+
+enum AdFormat {
+  ADSENSE
+  IMAGE
+  VIDEO
+  HTML
+}
+
+enum SocialPlatform {
+  X
+  FACEBOOK
+  INSTAGRAM
+  LINKEDIN
+  TELEGRAM
+  WHATSAPP
+}
+
+enum SocialPostStatus {
+  QUEUED
+  PUBLISHED
+  FAILED
+  SKIPPED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  APPROVE
+  PUBLISH
+  UNPUBLISH
+  LOGIN
+  CONNECT_SOCIAL
+  AD_CHANGE
+  FEED_RUN
+}
+
+model User {
+  id               String                  @id @default(cuid())
+  name             String?
+  email            String                  @unique
+  emailVerified    DateTime?
+  image            String?
+  passwordHash     String?
+  role             UserRole                @default(CONTRIBUTOR)
+  twoFactorSecret  String?
+  twoFactorEnabled Boolean                 @default(false)
+  accounts         Account[]
+  sessions         Session[]
+  articles         Article[]               @relation("ArticleAuthor")
+  reviewedArticles Article[]               @relation("ArticleReviewer")
+  auditLogs        AuditLog[]
+  ingestionRuns    IngestionRun[]
+  recoveryCodes    TwoFactorRecoveryCode[]
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  @@index([role])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model TwoFactorRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String    @unique
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  color       String    @default("#d92f3f")
+  sortOrder   Int       @default(0)
+  articles    Article[]
+  feeds       Feed[]
+  adZones     AdZone[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Tag {
+  id       String       @id @default(cuid())
+  name     String       @unique
+  slug     String       @unique
+  articles ArticleTag[]
+}
+
+model Article {
+  id               String          @id @default(cuid())
+  title            String
+  slug             String          @unique
+  dek              String?
+  excerpt          String?
+  bodyHtml         String          @db.Text
+  bodyText         String          @db.Text
+  bodyJson         Json?
+  featuredImageUrl String
+  featuredImageAlt String?
+  featuredVideoUrl String?
+  imageCredit      String?
+  status           ArticleStatus   @default(DRAFT)
+  origin           ArticleOrigin   @default(ORIGINAL)
+  isExclusive      Boolean         @default(false)
+  aiGenerated      Boolean         @default(false)
+  aiDisclosure     String?
+  kkuTakeaway      String?         @db.Text
+  bylineLabel      String          @default("Original Editorial by Kelechi Ugoh")
+  authorId         String
+  author           User            @relation("ArticleAuthor", fields: [authorId], references: [id])
+  reviewerId       String?
+  reviewer         User?           @relation("ArticleReviewer", fields: [reviewerId], references: [id])
+  categoryId       String
+  category         Category        @relation(fields: [categoryId], references: [id])
+  tags             ArticleTag[]
+  sources          ArticleSource[]
+  socialPosts      SocialPost[]
+  metrics          ArticleMetric?
+  viewEvents       ViewEvent[]
+  adViews          AdMetric[]
+  metaTitle        String?
+  metaDescription  String?
+  canonicalUrl     String?
+  ogImageUrl       String?
+  contentHash      String?
+  readTimeMinutes  Int             @default(1)
+  scheduledFor     DateTime?
+  publishedAt      DateTime?
+  approvedAt       DateTime?
+  socialAutoPost   Boolean         @default(true)
+  socialCaption    String?
+  socialHashtags   String[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId, status, publishedAt])
+  @@index([authorId])
+  @@index([contentHash])
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+}
+
+model ArticleSource {
+  id          String    @id @default(cuid())
+  articleId   String
+  title       String
+  url         String
+  publisher   String
+  publishedAt DateTime?
+  excerpt     String?   @db.Text
+  licenseNote String?
+  article     Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@index([articleId])
+}
+
+model Feed {
+  id               String         @id @default(cuid())
+  name             String
+  url              String         @unique
+  type             FeedType       @default(RSS)
+  region           String
+  credibilityScore Int            @default(50)
+  enabled          Boolean        @default(true)
+  categoryId       String?
+  category         Category?      @relation(fields: [categoryId], references: [id])
+  lastFetchedAt    DateTime?
+  lastItemAt       DateTime?
+  lastError        String?
+  runs             IngestionRun[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([enabled, region])
+}
+
+model IngestionRun {
+  id            String          @id @default(cuid())
+  feedId        String?
+  feed          Feed?           @relation(fields: [feedId], references: [id])
+  initiatedById String?
+  initiatedBy   User?           @relation(fields: [initiatedById], references: [id])
+  status        IngestionStatus @default(RUNNING)
+  itemsFetched  Int             @default(0)
+  itemsDrafted  Int             @default(0)
+  itemsSkipped  Int             @default(0)
+  diagnostics   Json?
+  error         String?         @db.Text
+  startedAt     DateTime        @default(now())
+  finishedAt    DateTime?
+
+  @@index([status, startedAt])
+  @@index([feedId, startedAt])
+}
+
+model AdZone {
+  id             String          @id @default(cuid())
+  placement      AdPlacement
+  name           String
+  enabled        Boolean         @default(false)
+  categoryId     String?
+  category       Category?       @relation(fields: [categoryId], references: [id])
+  adsenseSlot    String?
+  minHeight      Int
+  maxHeight      Int
+  advertisements Advertisement[]
+  metrics        AdMetric[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([placement, categoryId])
+  @@index([enabled])
+}
+
+model Advertisement {
+  id             String     @id @default(cuid())
+  name           String
+  zoneId         String
+  zone           AdZone     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  format         AdFormat   @default(IMAGE)
+  enabled        Boolean    @default(false)
+  creativeUrl    String?
+  videoUrl       String?
+  html           String?    @db.Text
+  destinationUrl String?
+  altText        String?
+  startsAt       DateTime?
+  endsAt         DateTime?
+  metrics        AdMetric[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([zoneId, enabled, startsAt, endsAt])
+}
+
+model AdMetric {
+  id              String         @id @default(cuid())
+  zoneId          String
+  zone            AdZone         @relation(fields: [zoneId], references: [id])
+  advertisementId String?
+  advertisement   Advertisement? @relation(fields: [advertisementId], references: [id])
+  articleId       String?
+  article         Article?       @relation(fields: [articleId], references: [id])
+  eventType       String
+  sessionHash     String?
+  createdAt       DateTime       @default(now())
+
+  @@index([zoneId, eventType, createdAt])
+  @@index([advertisementId, eventType, createdAt])
+}
+
+model ArticleMetric {
+  articleId       String   @id
+  article         Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  viewCount       BigInt   @default(0)
+  uniqueViewCount BigInt   @default(0)
+  shareCount      BigInt   @default(0)
+  avgReadProgress Float    @default(0)
+  updatedAt       DateTime @updatedAt
+}
+
+model ViewEvent {
+  id          String   @id @default(cuid())
+  articleId   String
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  sessionHash String
+  referrer    String?
+  country     String?
+  progress    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([articleId, createdAt])
+  @@index([sessionHash, articleId])
+}
+
+model Subscriber {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  status            String    @default("PENDING")
+  verificationToken String?   @unique
+  unsubscribeToken  String?   @unique
+  verifiedAt        DateTime?
+  unsubscribedAt    DateTime?
+  source            String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model PushSubscription {
+  id             String   @id @default(cuid())
+  endpoint       String   @unique
+  p256dh         String
+  auth           String
+  expirationTime BigInt?
+  enabled        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([enabled])
+}
+
+model SocialConnection {
+  id           String         @id @default(cuid())
+  platform     SocialPlatform
+  accountName  String
+  accountId    String
+  accessToken  String
+  refreshToken String?
+  scopes       String[]
+  expiresAt    DateTime?
+  enabled      Boolean        @default(true)
+  posts        SocialPost[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([platform, accountId])
+}
+
+model SocialPost {
+  id           String           @id @default(cuid())
+  articleId    String
+  article      Article          @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  connectionId String
+  connection   SocialConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  status       SocialPostStatus @default(QUEUED)
+  text         String           @db.Text
+  remoteId     String?
+  remoteUrl    String?
+  error        String?          @db.Text
+  attempts     Int              @default(0)
+  publishedAt  DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([articleId])
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  actorId   String?
+  actor     User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    AuditAction
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  metadata  Json?
+  ipHash    String?
+  createdAt DateTime    @default(now())
+
+  @@index([entity, entityId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  objectName String   @unique
+  bucket     String
+  publicUrl  String
+  mimeType   String
+  width      Int?
+  height     Int?
+  sizeBytes  BigInt?
+  altText    String?
+  credit     String?
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+}

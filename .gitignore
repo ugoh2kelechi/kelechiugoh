@@ -1,4 +1,9 @@
-.config/
-node_modules
-.env
-.angular/cache
+node_modules/
+.next/
+out/
+coverage/
+.env*
+!.env.example
+.DS_Store
+.vercel/
+*.tsbuildinfo

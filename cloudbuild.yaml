@@ -1,12 +1,29 @@
 steps:
   - id: install
-    name: node:22
+    name: node:22-alpine
     entrypoint: npm
     args: ["ci"]
 
+  - id: lint
+    name: node:22-alpine
+    entrypoint: npm
+    args: ["run", "lint"]
+
+  - id: typecheck
+    name: node:22-alpine
+    entrypoint: npm
+    args: ["run", "typecheck"]
+
   - id: build
-    name: node:22
+    name: node:22-alpine
     entrypoint: npm
     args: ["run", "build"]
+    env:
+      - "NEXT_PUBLIC_APP_URL=${_APP_URL}"
+      - "DATABASE_URL=postgresql://unused:unused@localhost:5432/unused"
 
-timeout: 1200s
+timeout: 1800s
+options:
+  logging: CLOUD_LOGGING_ONLY
+substitutions:
+  _APP_URL: https://kelechiugoh.com

@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f8f7f3;
+  --foreground: #111827;
+  --surface: #ffffff;
+  --muted: #667085;
+  --border: #d9d8d2;
+  --brand: #a51c30;
+  --brand-dark: #761324;
+  --accent: #d4a64a;
+}
+
+.dark {
+  --background: #0b0d10;
+  --foreground: #f4f1e8;
+  --surface: #14171c;
+  --muted: #a9adb6;
+  --border: #30343b;
+  --brand: #e34b60;
+  --brand-dark: #ff8190;
+  --accent: #e0ba66;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-newsreader);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 24%, transparent);
+}
+
+.editorial-title {
+  font-family: var(--font-newsreader), Georgia, serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.article-body {
+  font-family: var(--font-newsreader), Georgia, serif;
+  color: color-mix(in srgb, var(--foreground) 92%, transparent);
+  font-size: clamp(1.1rem, 1.7vw, 1.28rem);
+  line-height: 1.82;
+}
+
+.article-body p {
+  margin-block: 1.3rem;
+}
+
+.article-body h2,
+.article-body h3 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 2.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.article-body h2 {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+}
+
+.article-body h3 {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+}
+
+.article-body a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.article-body blockquote {
+  border-left: 4px solid var(--brand);
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  margin: 2rem 0;
+  font-style: italic;
+  font-size: 1.3em;
+}
+
+.article-body ul,
+.article-body ol {
+  padding-left: 1.5rem;
+  margin-block: 1.3rem;
+}
+
+.article-body ul {
+  list-style: disc;
+}
+
+.article-body ol {
+  list-style: decimal;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
