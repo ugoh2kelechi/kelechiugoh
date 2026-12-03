@@ -47,7 +47,7 @@ the Cloud Run runtime service account access, and updates the running service:
 - `ANTHROPIC_API_KEY`
 - `NEWS_API_KEY`
 - `GNEWS_API_KEY`
-- `RESEND_API_KEY`
+- `SENDGRID_API_KEY`
 - `X_CLIENT_ID`, `X_CLIENT_SECRET`
 - `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`
 - `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`
@@ -58,7 +58,8 @@ Provider requirements:
 
 - OpenAI / Anthropic: billing-enabled API project and generated API key.
 - NewsAPI / GNews: API subscription key.
-- Resend: verified `kelechiugoh.com` sender domain and an API key.
+- SendGrid: authenticated `kelechiugoh.com` sender domain, a verified sender, and a
+  Mail Send-enabled API key.
 - X: approved developer app with OAuth 2.0, callback `/api/social/oauth/x/callback`.
 - Facebook/Instagram: Meta app, Page permissions, and callback
   `/api/social/oauth/facebook/callback` and `/api/social/oauth/instagram/callback`.

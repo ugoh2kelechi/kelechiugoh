@@ -1,12 +1,12 @@
-import { Resend } from "resend";
+import sgMail from "@sendgrid/mail";
 import { absoluteUrl } from "@/lib/utils";
 
 export async function sendNewsletterVerification(email: string, token: string) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) throw new Error("RESEND_API_KEY is required to send newsletter verification");
-  const resend = new Resend(apiKey);
+  const apiKey = process.env.SENDGRID_API_KEY;
+  if (!apiKey) throw new Error("SENDGRID_API_KEY is required to send newsletter verification");
+  sgMail.setApiKey(apiKey);
   const verifyUrl = absoluteUrl(`/api/newsletter/verify?token=${encodeURIComponent(token)}`);
-  const result = await resend.emails.send({
+  await sgMail.send({
     from: process.env.NEWSLETTER_FROM ?? "KelechiUgoh.com <briefing@kelechiugoh.com>",
     to: email,
     subject: "Confirm your Kelechi’s Daily Briefing subscription",
@@ -20,5 +20,4 @@ export async function sendNewsletterVerification(email: string, token: string) {
       </div>
     `,
   });
-  if (result.error) throw new Error(result.error.message);
 }
