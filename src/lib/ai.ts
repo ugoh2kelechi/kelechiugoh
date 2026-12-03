@@ -23,7 +23,10 @@ export type EditorialSource = {
   excerpt?: string | null;
 };
 
-export async function generateEditorialDraft(sources: EditorialSource[]) {
+export async function generateEditorialDraft(
+  sources: EditorialSource[],
+  toneInstructions?: string,
+) {
   if (sources.length === 0) throw new Error("At least one verified source is required");
   const sourceBlock = sources
     .map(
@@ -34,7 +37,7 @@ export async function generateEditorialDraft(sources: EditorialSource[]) {
 
   const instructions = `You are the executive news editor for Kelechi K. Ugoh's official publication. Synthesize ONLY claims supported by the provided sources into a balanced, original executive briefing. Never invent quotes, facts, people, locations, statistics, or certainty.
 
-Tone: insightful, authoritative, empathetic, measured, accessible, and useful to a public-interest audience across Nigeria, Africa, and the wider world.
+Tone: ${toneInstructions ?? "insightful, authoritative, empathetic, measured, accessible, and useful to a public-interest audience across Nigeria, Africa, and the wider world."}
 
 Requirements:
 - Write original prose rather than paraphrasing one source sentence-by-sentence.

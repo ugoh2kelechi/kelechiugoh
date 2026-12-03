@@ -44,7 +44,14 @@ export async function runIngestion(feedId?: string, initiatedById?: string) {
           continue;
         }
         if (!group.sources[0]) continue;
-        const draft = await generateEditorialDraft(group.sources);
+        const toneSetting = await db.siteSetting.findUnique({
+          where: { key: "ai.tone" },
+          select: { value: true },
+        });
+        const draft = await generateEditorialDraft(
+          group.sources,
+          typeof toneSetting?.value === "string" ? toneSetting.value : undefined,
+        );
         const defaultAuthor = await db.user.findFirst({
           where: { role: { in: ["SENIOR_EDITOR", "SUPER_ADMIN"] } },
           orderBy: { createdAt: "asc" },
@@ -146,7 +153,14 @@ async function ingestFeed(url: string, type: FeedType, publisher: string): Promi
       }];
     });
   }
-  const response = await fetch(url, { headers: { accept: "application/json" }, next: { revalidate: 0 } });
+  const endpoint = new URL(url);
+  if (type === "NEWS_API" && process.env.NEWS_API_KEY) {
+    endpoint.searchParams.set("apiKey", process.env.NEWS_API_KEY);
+  }
+  if (type === "GNEWS" && process.env.GNEWS_API_KEY) {
+    endpoint.searchParams.set("token", process.env.GNEWS_API_KEY);
+  }
+  const response = await fetch(endpoint, { headers: { accept: "application/json" }, next: { revalidate: 0 } });
   if (!response.ok) throw new Error(`${type} request failed with HTTP ${response.status}`);
   const data = await response.json();
   const items = Array.isArray(data.articles) ? data.articles : [];
