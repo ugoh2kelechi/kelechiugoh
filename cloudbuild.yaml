@@ -1,0 +1,12 @@
+steps:
+  - id: install
+    name: node:22
+    entrypoint: npm
+    args: ["ci"]
+
+  - id: build
+    name: node:22
+    entrypoint: npm
+    args: ["run", "build"]
+
+timeout: 1200s
