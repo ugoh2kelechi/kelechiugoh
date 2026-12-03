@@ -23,14 +23,14 @@ steps:
       - --build-arg
       - NEXT_PUBLIC_ADSENSE_CLIENT=${_ADSENSE_CLIENT}
       - -t
-      - ${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:$COMMIT_SHA
+      - ${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}
       - .
 
   - id: push
     name: gcr.io/cloud-builders/docker
     args:
       - push
-      - ${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:$COMMIT_SHA
+      - ${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}
 
   - id: deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk
@@ -39,7 +39,7 @@ steps:
       - run
       - deploy
       - ${_SERVICE}
-      - --image=${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:$COMMIT_SHA
+      - --image=${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}
       - --region=${_REGION}
       - --platform=managed
       - --allow-unauthenticated
@@ -53,13 +53,14 @@ steps:
       - --set-env-vars=NEXT_PUBLIC_APP_URL=${_APP_URL},GCP_PROJECT_ID=${PROJECT_ID},GCS_MEDIA_BUCKET=${_GCS_BUCKET},AI_PROVIDER=${_AI_PROVIDER},GCP_TASKS_LOCATION=${_REGION},GCP_TASKS_QUEUE=${_TASKS_QUEUE},VAPID_SUBJECT=mailto:office@kelechiugoh.com
 
 images:
-  - ${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:$COMMIT_SHA
+  - ${_AR_HOST}/${PROJECT_ID}/${_AR_REPOSITORY}/${_SERVICE}:${_IMAGE_TAG}
 timeout: 2400s
 options:
   logging: CLOUD_LOGGING_ONLY
 substitutions:
   _APP_URL: https://kelechiugoh.com
   _SERVICE: kelechiugoh-web
+  _IMAGE_TAG: latest
   _RUNTIME_SERVICE_ACCOUNT: kelechiugoh-runtime@kelechiugoh-5426453.iam.gserviceaccount.com
   _REGION: us-east1
   _AR_HOST: us-east1-docker.pkg.dev
@@ -70,4 +71,4 @@ substitutions:
   _AI_PROVIDER: openai
   _TASKS_QUEUE: kelechiugoh-ingestion
   _ADSENSE_CLIENT: ""
-  _CLOUD_SQL_CONNECTION: projects/kelechiugoh-5426453/locations/us-east1/instances/kelechiugoh-db
+  _CLOUD_SQL_CONNECTION: kelechiugoh-5426453:us-east1:kelechiugoh-db
