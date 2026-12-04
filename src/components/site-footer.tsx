@@ -11,7 +11,7 @@ export function SiteFooter() {
             <CheckCircle2 className="size-5 fill-blue-600 text-white" />
           </p>
           <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300">
-            The official verified editorial platform of Kelechi Kestermartins Ugoh—connecting global
+            The official verified editorial platform of Kelechi K. Ugoh—connecting global
             developments to human dignity, sound policy, and measurable humanitarian impact.
           </p>
           <Link href="mailto:office@kelechiugoh.com" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-red-300">
@@ -41,7 +41,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-4 py-5 text-xs text-slate-400 sm:flex-row sm:px-6">
-          <p>© {new Date().getFullYear()} Kelechi Kestermartins Ugoh. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Kelechi K. Ugoh. All rights reserved.</p>
           <div className="flex gap-5">
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>

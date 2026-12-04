@@ -35,7 +35,7 @@ export async function getEditorialFeed(options?: {
           }
         : {}),
     },
-    include: { category: true, author: { select: { name: true, image: true } }, tags: { include: { tag: true } } },
+    include: { category: true, author: { select: { name: true, image: true } }, tags: { include: { tag: true } }, sources: true },
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
     take: limit,
   });
@@ -47,7 +47,7 @@ export async function getArticle(slug: string): Promise<EditorialArticle | null>
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required in production");
   return db.article.findFirst({
     where: { slug, status: ArticleStatus.PUBLISHED },
-    include: { category: true, author: { select: { name: true, image: true } }, tags: { include: { tag: true } } },
+    include: { category: true, author: { select: { name: true, image: true } }, tags: { include: { tag: true } }, sources: true },
   }) as Promise<EditorialArticle | null>;
 }
 

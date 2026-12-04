@@ -6,7 +6,7 @@ import { NewsletterSignup } from "@/components/newsletter-signup";
 
 export const metadata: Metadata = {
   title: "Official Verification & About Kelechi Ugoh",
-  description: "Verify the official platform, channels, mission, and editorial standards of Kelechi Kestermartins Ugoh.",
+  description: "Verify the official platform, channels, mission, and editorial standards of Kelechi K. Ugoh.",
 };
 
 export default function AboutPage() {
@@ -16,7 +16,7 @@ export default function AboutPage() {
         <div className="mx-auto grid max-w-[1440px] gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
           <div>
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-blue-300"><BadgeCheck className="size-4" /> Official verification page</p>
-            <h1 className="editorial-title mt-5 text-5xl font-black leading-none sm:text-7xl">Kelechi Kestermartins Ugoh</h1>
+            <h1 className="editorial-title mt-5 text-5xl font-black leading-none sm:text-7xl">Kelechi K. Ugoh</h1>
             <p className="mt-6 max-w-2xl text-xl leading-8 text-slate-300">
               Humanitarian advocate, philanthropist, and thought leader connecting policy, community
               action, and global perspective.
@@ -27,7 +27,7 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-sm">
-            <Image src="/legacy-media/banner/kku-banner3.png" alt="Kelechi Kestermartins Ugoh" fill className="object-contain" priority />
+            <Image src="/legacy-media/banner/kku-banner3.png" alt="Kelechi K. Ugoh" fill className="object-contain" priority />
           </div>
         </div>
       </section>
@@ -45,7 +45,7 @@ export default function AboutPage() {
         </aside>
         <article className="article-body">
           <h2>About the platform</h2>
-          <p>KelechiUgoh.com is the official digital publication of Kelechi Kestermartins Ugoh. The newsroom combines original commentary with carefully reviewed global and regional reporting so readers can understand not only what happened, but why it matters.</p>
+          <p>KelechiUgoh.com is the official digital publication of Kelechi K. Ugoh. The newsroom combines original commentary with carefully reviewed global and regional reporting so readers can understand not only what happened, but why it matters.</p>
           <h2>Editorial promise</h2>
           <p>Original editorials are distinguished from curated briefs and AI-assisted synthesis. Every AI-generated draft remains pending until a named human editor verifies sources, checks claims, and approves publication.</p>
           <h2>Humanitarian commitment</h2>

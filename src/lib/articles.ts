@@ -196,9 +196,19 @@ export async function updateArticle(articleId: string, input: ArticleInput, acto
 }
 
 export async function publishArticle(articleId: string, reviewerId: string, scheduledFor?: Date) {
-  const article = await db.article.findUnique({ where: { id: articleId } });
+  const article = await db.article.findUnique({
+    where: { id: articleId },
+    include: { sources: true },
+  });
   if (!article) throw new AppError("Article not found", 404, "NOT_FOUND");
   if (article.status === ArticleStatus.PUBLISHED) return article;
+  if (article.aiGenerated && article.sources.length === 0) {
+    throw new AppError(
+      "AI-assisted articles require at least one original source link before publication",
+      422,
+      "SOURCES_REQUIRED",
+    );
+  }
   const now = new Date();
   const scheduled = scheduledFor && scheduledFor > now;
   const result = await db.article.update({

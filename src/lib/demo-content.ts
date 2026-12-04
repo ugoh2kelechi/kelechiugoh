@@ -28,6 +28,14 @@ export type EditorialArticle = {
   category: { id: string; name: string; slug: string; color: string };
   author: { name: string | null; image: string | null };
   tags: { tag: { name: string; slug: string } }[];
+  sources?: {
+    id?: string;
+    title: string;
+    url: string;
+    publisher: string;
+    publishedAt?: Date | string | null;
+    excerpt?: string | null;
+  }[];
 };
 
 const publishedAt = new Date("2026-12-02T09:30:00.000Z");
@@ -50,10 +58,10 @@ export const demoArticles: EditorialArticle[] = [
     slug: "a-new-independent-lens",
     dek: "KelechiUgoh.com brings verified context, humanitarian perspective, and original analysis into one daily editorial experience.",
     excerpt: "The new official platform is designed to connect global news to the people, policies, and communities most affected.",
-    bodyHtml: "<p>News moves quickly. Public understanding should not be forced to move at the same speed. KelechiUgoh.com is being built to make room for accuracy, context, and the human consequences behind the headline.</p><p>Our editorial mission is direct: verify first, explain clearly, and keep humanitarian impact at the centre of analysis. We will distinguish original reporting from curated briefs and always show the sources behind a synthesis.</p><p>This platform also creates a dedicated space for Kelechi Kestermartins Ugoh&apos;s original perspective, foundation updates, interviews, and calls to responsible action.</p>",
+    bodyHtml: "<p>News moves quickly. Public understanding should not be forced to move at the same speed. KelechiUgoh.com is being built to make room for accuracy, context, and the human consequences behind the headline.</p><p>Our editorial mission is direct: verify first, explain clearly, and keep humanitarian impact at the centre of analysis. We will distinguish original reporting from curated briefs and always show the sources behind a synthesis.</p><p>This platform also creates a dedicated space for Kelechi K. Ugoh&apos;s original perspective, foundation updates, interviews, and calls to responsible action.</p>",
     bodyText: "News moves quickly. Public understanding should not be forced to move at the same speed. KelechiUgoh.com is being built to make room for accuracy, context, and the human consequences behind the headline.",
     featuredImageUrl: "/legacy-media/banner/kku-banner3.png",
-    featuredImageAlt: "Kelechi Kestermartins Ugoh",
+    featuredImageAlt: "Kelechi K. Ugoh",
     imageCredit: "Kelechi Ugoh Media Archive",
     kkuTakeaway: "A well-informed public is better equipped to demand effective policy, support credible initiatives, and protect human dignity. This publication exists to strengthen that connection.",
     bylineLabel: "Original Editorial by Kelechi Ugoh",
@@ -65,7 +73,7 @@ export const demoArticles: EditorialArticle[] = [
     isExclusive: true,
     aiGenerated: false,
     category: categories[6],
-    author: { name: "Kelechi Kestermartins Ugoh", image: null },
+    author: { name: "Kelechi K. Ugoh", image: null },
     tags: [{ tag: { name: "Editorial", slug: "editorial" } }],
   },
   {
@@ -89,7 +97,7 @@ export const demoArticles: EditorialArticle[] = [
     isExclusive: false,
     aiGenerated: false,
     category: categories[3],
-    author: { name: "Kelechi Kestermartins Ugoh", image: null },
+    author: { name: "Kelechi K. Ugoh", image: null },
     tags: [{ tag: { name: "Humanitarian", slug: "humanitarian" } }],
   },
   {
@@ -113,7 +121,7 @@ export const demoArticles: EditorialArticle[] = [
     isExclusive: true,
     aiGenerated: false,
     category: categories[2],
-    author: { name: "Kelechi Kestermartins Ugoh", image: null },
+    author: { name: "Kelechi K. Ugoh", image: null },
     tags: [{ tag: { name: "Governance", slug: "governance" } }],
   },
   {
@@ -136,7 +144,7 @@ export const demoArticles: EditorialArticle[] = [
     isExclusive: false,
     aiGenerated: false,
     category: categories[4],
-    author: { name: "Kelechi Kestermartins Ugoh", image: null },
+    author: { name: "Kelechi K. Ugoh", image: null },
     tags: [{ tag: { name: "Technology", slug: "technology" } }],
   },
 ];

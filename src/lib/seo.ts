@@ -11,16 +11,16 @@ export const defaultMetadata: Metadata = {
     template: "%s | KelechiUgoh.com",
   },
   description:
-    "Verified global perspectives, humanitarian reporting, policy analysis, and original editorial by Kelechi Kestermartins Ugoh.",
+    "Verified global perspectives, humanitarian reporting, policy analysis, and original editorial by Kelechi K. Ugoh.",
   applicationName: siteName,
   keywords: [
     "Kelechi Ugoh",
-    "Kelechi Kestermartins Ugoh",
+    "Kelechi K. Ugoh",
     "Nigeria news",
     "humanitarian news",
     "global perspectives",
   ],
-  authors: [{ name: "Kelechi Kestermartins Ugoh", url: absoluteUrl("/about") }],
+  authors: [{ name: "Kelechi K. Ugoh", url: absoluteUrl("/about") }],
   openGraph: {
     type: "website",
     siteName,
@@ -84,7 +84,7 @@ export function newsArticleJsonLd(
     dateModified: article.updatedAt.toISOString(),
     author: {
       "@type": "Person",
-      name: article.author.name ?? "Kelechi Kestermartins Ugoh",
+      name: article.author.name ?? "Kelechi K. Ugoh",
       url: absoluteUrl("/about"),
     },
     publisher: {

@@ -242,7 +242,13 @@ export function ArticleEditor({ articleId }: { articleId?: string }) {
           <TextAreaField label="Why this matters" value={article.kkuTakeaway ?? ""} onChange={(kkuTakeaway) => setArticle({ ...article, kkuTakeaway })} maxLength={2000} />
         </Panel>
         <Panel title="Sources">
-          {article.sources.length ? article.sources.map((source, index) => <a key={`${source.url}-${index}`} href={source.url} target="_blank" rel="noreferrer" className="flex items-start justify-between gap-2 border-b pb-3 text-sm"><span><strong>{source.publisher}</strong><span className="mt-1 block text-muted">{source.title}</span></span><ExternalLink className="size-3.5 shrink-0 text-brand" /></a>) : <p className="text-sm text-muted">No linked sources. Curated and AI-assisted stories should include primary source URLs.</p>}
+          {article.aiGenerated && article.sources.length === 0 && (
+            <p className="border-l-4 border-amber-500 bg-amber-50 p-3 text-sm text-amber-900">
+              AI-assisted articles cannot be published without at least one original
+              source link.
+            </p>
+          )}
+          {article.sources.length ? article.sources.map((source, index) => <a key={`${source.url}-${index}`} href={source.url} target="_blank" rel="noreferrer" className="flex items-start justify-between gap-2 border-b pb-3 text-sm"><span><strong>{source.publisher}</strong><span className="mt-1 block text-muted">{source.title}</span></span><ExternalLink className="size-3.5 shrink-0 text-brand" /></a>) : <p className="text-sm text-muted">No linked sources. Curated and AI-assisted stories display original links at the end of each article.</p>}
         </Panel>
       </aside>
     </div>

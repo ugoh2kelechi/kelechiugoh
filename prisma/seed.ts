@@ -38,7 +38,7 @@ async function main() {
       update: {},
       create: {
         email,
-        name: process.env.ADMIN_NAME ?? "Kelechi Kestermartins Ugoh",
+        name: process.env.ADMIN_NAME ?? "Kelechi K. Ugoh",
         role: UserRole.SUPER_ADMIN,
         passwordHash: await hash(password, 12),
       },

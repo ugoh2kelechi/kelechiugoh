@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, Clock, Share2 } from "lucide-react";
+import { ArrowRight, BadgeCheck, Clock, ExternalLink, Share2 } from "lucide-react";
 import { format } from "date-fns";
 import { AdSlot } from "@/components/ad-slot";
 import { ArticleCard } from "@/components/article-card";
@@ -111,6 +111,59 @@ export default async function ArticlePage({ params }: Props) {
               <section className="my-12 border-y-4 border-brand bg-surface p-7">
                 <p className="text-xs font-black uppercase tracking-[0.2em] text-brand">KKU Takeaway · Why this matters</p>
                 <p className="editorial-title mt-3 text-2xl font-bold leading-snug">{article.kkuTakeaway}</p>
+              </section>
+            )}
+            {article.sources && article.sources.length > 0 && (
+              <section
+                id="original-sources"
+                className="my-12 border bg-surface p-6 sm:p-7"
+                aria-labelledby="original-sources-title"
+              >
+                <div className="flex items-center gap-3">
+                  <ExternalLink className="size-5 text-brand" />
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">
+                      Source transparency
+                    </p>
+                    <h2 id="original-sources-title" className="editorial-title text-2xl font-bold">
+                      Original news sources
+                    </h2>
+                  </div>
+                </div>
+                <p className="mt-4 text-sm leading-6 text-muted">
+                  Kelechi K. Ugoh’s editorial team reviewed these original reports when
+                  preparing this briefing. Open them to verify the primary context.
+                </p>
+                <ol className="mt-5 divide-y border-y">
+                  {article.sources.map((source, index) => (
+                    <li key={source.id ?? `${source.url}-${index}`} className="py-4">
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="group grid grid-cols-[28px_1fr_auto] items-start gap-3"
+                      >
+                        <span className="font-mono text-sm font-bold text-brand/60">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span>
+                          <span className="block text-[10px] font-black uppercase tracking-[0.16em] text-brand">
+                            {source.publisher}
+                          </span>
+                          <span className="editorial-title mt-1 block text-lg font-bold leading-tight group-hover:text-brand">
+                            {source.title}
+                          </span>
+                          {source.excerpt && (
+                            <span className="mt-2 line-clamp-2 block text-sm text-muted">
+                              {source.excerpt}
+                            </span>
+                          )}
+                        </span>
+                        <ExternalLink className="mt-1 size-4 shrink-0 text-muted group-hover:text-brand" />
+                      </a>
+                    </li>
+                  ))}
+                </ol>
               </section>
             )}
             <div className="mt-10 flex flex-wrap items-center gap-4 border-y py-5">
