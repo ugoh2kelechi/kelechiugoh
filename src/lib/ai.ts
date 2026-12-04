@@ -1,8 +1,9 @@
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { env, requireSecret } from "@/lib/env";
 import { sanitizeArticleHtml } from "@/lib/html";
+import { requireCredential } from "@/lib/credentials";
+import { db } from "@/lib/db";
 
 const editorialSchema = z.object({
   title: z.string().min(12).max(240),
@@ -49,8 +50,15 @@ Requirements:
 - Return JSON only with: title, dek, excerpt, bodyHtml, kkuTakeaway, metaTitle, metaDescription, tags.
 - The result remains DRAFT and requires human approval; never imply publication approval.`;
 
+  const providerSetting = await db.siteSetting.findUnique({
+    where: { key: "ai.provider" },
+  });
+  const provider =
+    typeof providerSetting?.value === "string"
+      ? providerSetting.value
+      : process.env.AI_PROVIDER ?? "openai";
   const raw =
-    env.AI_PROVIDER === "anthropic"
+    provider === "anthropic"
       ? await generateWithAnthropic(`${instructions}\n\n${sourceBlock}`)
       : await generateWithOpenAI(`${instructions}\n\n${sourceBlock}`);
   const parsed = editorialSchema.parse(JSON.parse(extractJson(raw)));
@@ -58,7 +66,7 @@ Requirements:
 }
 
 async function generateWithOpenAI(prompt: string) {
-  const openai = new OpenAI({ apiKey: requireSecret("OPENAI_API_KEY") });
+  const openai = new OpenAI({ apiKey: await requireCredential("OPENAI_API_KEY") });
   const response = await openai.chat.completions.create({
     model: "gpt-5-mini",
     temperature: 0.35,
@@ -74,7 +82,9 @@ async function generateWithOpenAI(prompt: string) {
 }
 
 async function generateWithAnthropic(prompt: string) {
-  const client = new Anthropic({ apiKey: requireSecret("ANTHROPIC_API_KEY") });
+  const client = new Anthropic({
+    apiKey: await requireCredential("ANTHROPIC_API_KEY"),
+  });
   const response = await client.messages.create({
     model: "claude-sonnet-4-6",
     max_tokens: 5000,

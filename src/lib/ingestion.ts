@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { createArticle } from "@/lib/articles";
 import { generateEditorialDraft, type EditorialSource } from "@/lib/ai";
 import { db } from "@/lib/db";
+import { getCredential } from "@/lib/credentials";
 
 type IncomingStory = EditorialSource & {
   canonicalKey: string;
@@ -154,11 +155,15 @@ async function ingestFeed(url: string, type: FeedType, publisher: string): Promi
     });
   }
   const endpoint = new URL(url);
-  if (type === "NEWS_API" && process.env.NEWS_API_KEY) {
-    endpoint.searchParams.set("apiKey", process.env.NEWS_API_KEY);
+  const newsApiKey =
+    type === "NEWS_API" ? await getCredential("NEWS_API_KEY") : undefined;
+  const gnewsApiKey =
+    type === "GNEWS" ? await getCredential("GNEWS_API_KEY") : undefined;
+  if (type === "NEWS_API" && newsApiKey) {
+    endpoint.searchParams.set("apiKey", newsApiKey);
   }
-  if (type === "GNEWS" && process.env.GNEWS_API_KEY) {
-    endpoint.searchParams.set("token", process.env.GNEWS_API_KEY);
+  if (type === "GNEWS" && gnewsApiKey) {
+    endpoint.searchParams.set("token", gnewsApiKey);
   }
   const response = await fetch(endpoint, { headers: { accept: "application/json" }, next: { revalidate: 0 } });
   if (!response.ok) throw new Error(`${type} request failed with HTTP ${response.status}`);

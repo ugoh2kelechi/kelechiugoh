@@ -33,7 +33,23 @@ Rotate the generated password after the initial login.
 
 ## Provider credentials
 
-Run:
+Preferred: sign in as Super Admin and open `/admin/settings`. The **Provider
+credentials** panel accepts and encrypts:
+
+- OpenAI / Anthropic keys and the active AI provider
+- NewsAPI / GNews keys
+- X OAuth client ID and secret
+- Facebook / Instagram app ID and secret
+- LinkedIn OAuth client ID and secret
+- Telegram bot token
+- WhatsApp access token and phone number ID
+- AdSense publisher ID
+
+Existing values are shown only as configured/not configured and are never
+returned to the browser. Telegram, WhatsApp, and OAuth account/channel
+destinations are connected separately under `/admin/social`.
+
+Command-line alternative:
 
 ```bash
 chmod +x scripts/configure-providers.sh

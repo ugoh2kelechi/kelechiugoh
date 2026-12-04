@@ -1,5 +1,6 @@
 import { AdPlacement } from "@prisma/client";
 import { db } from "@/lib/db";
+import { getCredential } from "@/lib/credentials";
 
 export async function getAdForPlacement(placement: AdPlacement, categoryId?: string) {
   if (!process.env.DATABASE_URL) return null;
@@ -23,5 +24,12 @@ export async function getAdForPlacement(placement: AdPlacement, categoryId?: str
     },
     orderBy: { categoryId: "desc" },
   });
-  return zone;
+  if (!zone) return null;
+  return {
+    ...zone,
+    adsensePublisherId:
+      (await getCredential("ADSENSE_PUBLISHER_ID")) ??
+      process.env.NEXT_PUBLIC_ADSENSE_CLIENT ??
+      null,
+  };
 }

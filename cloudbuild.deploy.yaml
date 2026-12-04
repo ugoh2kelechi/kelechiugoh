@@ -67,7 +67,7 @@ substitutions:
   _AR_REPOSITORY: kelechiugoh
   _MIN_INSTANCES: "0"
   _MAX_INSTANCES: "10"
-  _GCS_BUCKET: kelechiugoh-media
+  _GCS_BUCKET: kelechiugoh-media-5426453
   _AI_PROVIDER: openai
   _TASKS_QUEUE: kelechiugoh-ingestion
   _ADSENSE_CLIENT: ""

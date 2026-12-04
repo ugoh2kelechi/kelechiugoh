@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/authz";
 import { encryptSecret } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { absoluteUrl } from "@/lib/utils";
+import { requireCredential } from "@/lib/credentials";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ platform: string }> }) {
   const session = await requireAdmin("SUPER_ADMIN");
@@ -29,16 +30,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       token = await formToken("https://api.x.com/2/oauth2/token", {
         code,
         grant_type: "authorization_code",
-        client_id: env("X_CLIENT_ID"),
+        client_id: await credential("X_CLIENT_ID"),
         redirect_uri: callback,
         code_verifier: verifier ?? "",
-      }, `Basic ${Buffer.from(`${env("X_CLIENT_ID")}:${env("X_CLIENT_SECRET")}`).toString("base64")}`);
+      }, `Basic ${Buffer.from(`${await credential("X_CLIENT_ID")}:${await credential("X_CLIENT_SECRET")}`).toString("base64")}`);
       const profile = await jsonFetch("https://api.x.com/2/users/me", token.access_token as string);
       account = { id: String(profile.data?.id), name: String(profile.data?.name ?? profile.data?.username) };
       scopes = String(token.scope ?? "").split(" ");
     } else if (platform === SocialPlatform.FACEBOOK || platform === SocialPlatform.INSTAGRAM) {
       const result = await jsonFetch(
-        `https://graph.facebook.com/v23.0/oauth/access_token?client_id=${encodeURIComponent(env("FACEBOOK_APP_ID"))}&redirect_uri=${encodeURIComponent(callback)}&client_secret=${encodeURIComponent(env("FACEBOOK_APP_SECRET"))}&code=${encodeURIComponent(code)}`,
+        `https://graph.facebook.com/v23.0/oauth/access_token?client_id=${encodeURIComponent(await credential("FACEBOOK_APP_ID"))}&redirect_uri=${encodeURIComponent(callback)}&client_secret=${encodeURIComponent(await credential("FACEBOOK_APP_SECRET"))}&code=${encodeURIComponent(code)}`,
       );
       const pages = await jsonFetch(`https://graph.facebook.com/v23.0/me/accounts?fields=id,name,access_token,instagram_business_account&access_token=${encodeURIComponent(String(result.access_token))}`);
       const page = pages.data?.[0];
@@ -54,8 +55,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       token = await formToken("https://www.linkedin.com/oauth/v2/accessToken", {
         code,
         grant_type: "authorization_code",
-        client_id: env("LINKEDIN_CLIENT_ID"),
-        client_secret: env("LINKEDIN_CLIENT_SECRET"),
+        client_id: await credential("LINKEDIN_CLIENT_ID"),
+        client_secret: await credential("LINKEDIN_CLIENT_SECRET"),
         redirect_uri: callback,
       });
       const profile = await jsonFetch("https://api.linkedin.com/v2/userinfo", token.access_token as string);
@@ -94,10 +95,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 }
 
-function env(name: string) {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name} is required`);
-  return value;
+function credential(
+  name:
+    | "X_CLIENT_ID"
+    | "X_CLIENT_SECRET"
+    | "FACEBOOK_APP_ID"
+    | "FACEBOOK_APP_SECRET"
+    | "LINKEDIN_CLIENT_ID"
+    | "LINKEDIN_CLIENT_SECRET",
+) {
+  return requireCredential(name);
 }
 
 async function formToken(endpoint: string, body: Record<string, string>, authorization?: string) {

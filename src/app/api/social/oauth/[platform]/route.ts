@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SocialPlatform } from "@prisma/client";
 import { requireAdmin } from "@/lib/authz";
 import { absoluteUrl } from "@/lib/utils";
+import { requireCredential } from "@/lib/credentials";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ platform: string }> }) {
   await requireAdmin("SUPER_ADMIN");
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     target = new URL("https://twitter.com/i/oauth2/authorize");
     target.search = new URLSearchParams({
       response_type: "code",
-      client_id: required("X_CLIENT_ID"),
+      client_id: await required("X_CLIENT_ID"),
       redirect_uri: callback,
       scope: "tweet.read tweet.write users.read offline.access",
       state,
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   } else if (normalized === SocialPlatform.FACEBOOK || normalized === SocialPlatform.INSTAGRAM) {
     target = new URL("https://www.facebook.com/v23.0/dialog/oauth");
     target.search = new URLSearchParams({
-      client_id: required("FACEBOOK_APP_ID"),
+      client_id: await required("FACEBOOK_APP_ID"),
       redirect_uri: callback,
       state,
       response_type: "code",
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     target = new URL("https://www.linkedin.com/oauth/v2/authorization");
     target.search = new URLSearchParams({
       response_type: "code",
-      client_id: required("LINKEDIN_CLIENT_ID"),
+      client_id: await required("LINKEDIN_CLIENT_ID"),
       redirect_uri: callback,
       state,
       scope: "openid profile email w_member_social",
@@ -52,8 +53,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   return NextResponse.redirect(target);
 }
 
-function required(name: string) {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name} is required for OAuth`);
-  return value;
+function required(
+  name:
+    | "X_CLIENT_ID"
+    | "FACEBOOK_APP_ID"
+    | "LINKEDIN_CLIENT_ID",
+) {
+  return requireCredential(name);
 }

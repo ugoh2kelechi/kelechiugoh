@@ -12,6 +12,7 @@ type AdData = {
   minHeight: number;
   maxHeight: number;
   adsenseSlot: string | null;
+  adsensePublisherId?: string | null;
   advertisement: {
     id: string;
     format: AdFormat;
@@ -70,7 +71,7 @@ export function AdSlot({ ad, articleId }: { ad: AdData | null; articleId?: strin
           <ins
             className="adsbygoogle block w-full"
             style={{ display: "block", minHeight: ad.minHeight }}
-            data-ad-client={process.env.NEXT_PUBLIC_ADSENSE_CLIENT}
+            data-ad-client={ad.adsensePublisherId ?? ""}
             data-ad-slot={ad.adsenseSlot}
             data-ad-format="auto"
             data-full-width-responsive="true"
